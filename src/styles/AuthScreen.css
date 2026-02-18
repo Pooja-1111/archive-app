@@ -1,0 +1,410 @@
+.auth-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Centered modal */
+    overflow: hidden;
+}
+
+.auth-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(251, 251, 253, 0.2);
+    /* Much lighter overlay */
+    backdrop-filter: blur(8px);
+    z-index: -1;
+    transition: opacity 0.6s ease;
+    overflow: hidden;
+}
+
+/* Warm, Paper-like Gradient Spheres */
+.gradient-sphere {
+    position: absolute;
+    filter: blur(120px);
+    /* Softer blur */
+    opacity: 0.4;
+    /* Slightly more visible for warmth */
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.sphere-1 {
+    width: 500px;
+    height: 500px;
+    background: #E0E5DF;
+    top: -150px;
+    left: -100px;
+    animation: float 25s infinite alternate ease-in-out;
+}
+
+/* Soft Sage */
+.sphere-2 {
+    width: 600px;
+    height: 600px;
+    background: #E8E4DD;
+    top: 10%;
+    right: -200px;
+    animation: float 30s infinite alternate-reverse ease-in-out;
+}
+
+/* Warm Paper Grey */
+.sphere-3 {
+    width: 550px;
+    height: 550px;
+    background: #D8D4CC;
+    bottom: -150px;
+    left: 10%;
+    animation: float 28s infinite alternate ease-in-out;
+}
+
+/* Deep Warm Beige */
+
+@keyframes float {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+
+    to {
+        transform: translate(40px, 50px) scale(1.05);
+    }
+}
+
+.side-sheet {
+    width: 90%;
+    max-width: 480px;
+    height: auto;
+    max-height: 90vh;
+    background: linear-gradient(to bottom, #FDFBF7, #F5F0E6);
+    padding: 5rem 3rem;
+    position: relative;
+    border-radius: 32px;
+    /* Premium rounded modal */
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.1);
+    transform: scale(0.95);
+    opacity: 0;
+    animation: modalIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto;
+}
+
+@keyframes modalIn {
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes modalOut {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInRight {
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.auth-overlay.closing .side-sheet {
+    animation: modalOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.close-button {
+    position: absolute;
+    top: 2.5rem;
+    right: 2.5rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.03);
+    /* Extremely subtle */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.close-button:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #1d1d1f;
+}
+
+.back-button {
+    position: absolute;
+    top: 2.5rem;
+    left: 2.5rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.back-button:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.auth-content {
+    width: 100%;
+    max-width: 340px;
+    /* Constrain width for perfect centering */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Center all children */
+    text-align: center;
+    /* Center text */
+}
+
+.auth-header {
+    margin-bottom: 3.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.auth-star {
+    height: 48px;
+    width: auto;
+    margin-bottom: 2rem;
+    display: block;
+    opacity: 0.9;
+    /* Slight fade for integration */
+}
+
+.auth-title {
+    font-size: 2.4rem;
+    /* Slightly smaller, more refined */
+    font-weight: 600;
+    /* reduced from 700 for 'regular/medium' feel */
+    color: #2D2D2E;
+    /* Softer black */
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.auth-subtext {
+    font-size: 1.15rem;
+    color: #7A7A7C;
+    /* Warmer grey */
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+.auth-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.auth-message {
+    padding: 0.85rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    width: 100%;
+    text-align: center;
+    /* Center error messages too */
+}
+
+.auth-message.error {
+    background-color: #FDF2F2;
+    /* Warmer error background */
+    color: #D32F2F;
+    border: 1px solid rgba(211, 47, 47, 0.1);
+}
+
+.auth-message.success {
+    background-color: #F6FFF0;
+    color: #2E7D32;
+    border: 1px solid rgba(46, 125, 50, 0.1);
+}
+
+.email-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    /* Softer corners */
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    /* Very subtle border */
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s ease;
+    background-color: rgba(255, 255, 255, 0.6);
+    /* Translucent white */
+    text-align: center;
+    /* Input text centered */
+}
+
+.auth-input::placeholder {
+    color: #A1A1A6;
+}
+
+.auth-input:focus {
+    border-color: #8E8E93;
+    /* Subtle focus */
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    /* Slightly larger text */
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #2C2C2E;
+    /* Softer black */
+    color: #F5F5F7;
+    /* Soft white */
+}
+
+.btn-secondary {
+    background-color: rgba(0, 0, 0, 0.04);
+    color: #2C2C2E;
+}
+
+.auth-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    /* Lift effect */
+}
+
+.auth-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.social-row {
+    /* Kept structure but unused in new design, styles preserved if reverted */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.social-btn {
+    padding: 0.75rem;
+}
+
+.social-icon-svg {
+    flex-shrink: 0;
+}
+
+.auth-footer-text {
+    margin-top: 1.5rem;
+    text-align: center;
+    width: 100%;
+    font-size: 0.95rem;
+    /* Larger footer text */
+    color: #8E8E93;
+    /* Subtle grey */
+    font-weight: 400;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.auth-footer-text:hover {
+    color: #2C2C2E;
+}
+
+@media (max-width: 600px) {
+    .side-sheet {
+        max-width: 100%;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        padding: 2rem 1.5rem;
+        /* Reduced padding for mobile */
+        justify-content: flex-start;
+        /* Align top for better keyboard handling */
+        padding-top: 6rem;
+        /* Space for close button and header */
+    }
+
+    .auth-title {
+        font-size: 2rem;
+    }
+
+    .auth-content {
+        max-width: 100%;
+    }
+
+    .close-button {
+        top: 1.5rem;
+        right: 1.5rem;
+    }
+
+    .back-button {
+        top: 1.5rem;
+        left: 1.5rem;
+    }
+
+    .gradient-sphere {
+        filter: blur(80px);
+        /* Reduce excessive blur load on mobile */
+    }
+}

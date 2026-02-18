@@ -1,0 +1,235 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500;1,600&display=swap');
+
+:root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    --font-serif: 'Playfair Display', serif;
+    --color-bg: #F9F9F7;
+    --color-text: #333;
+    --color-text-dim: rgba(0, 0, 0, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Base Workspace --- */
+.desktop-workspace {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.screen-container {
+    width: 100vw;
+    height: 100vh;
+    background-color: #f5f5f7;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    background-attachment: fixed;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: none !important;
+    /* Explicitly remove any lingering vignette */
+}
+
+/* --- Static Window System --- */
+.static-window {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-radius: 12px;
+    border: 0.5px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.window-header-static {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    cursor: grab;
+}
+
+.window-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.control {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.control.close {
+    background: #ff5f56;
+}
+
+.control.minimize {
+    background: #ffbd2e;
+}
+
+.control.maximize {
+    background: #27c93f;
+}
+
+.window-body {
+    flex: 1;
+    padding: 16px;
+    overflow: auto;
+}
+
+/* --- Archive & Bookshelf --- */
+.window-archive {
+    width: 650px;
+    height: 320px;
+}
+
+.bookshelf-aligned {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    height: 220px;
+    padding: 0 40px 20px;
+    justify-content: center;
+}
+
+.book-aligned {
+    width: 52px;
+    cursor: pointer;
+    border-radius: 4px 6px 6px 4px;
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2), inset 1px 0 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+    transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+    transform-origin: bottom center;
+    background-size: cover;
+    background-position: center;
+}
+
+.book-aligned:hover {
+    transform: scale(1.05) translateY(-15px);
+    z-index: 10;
+}
+
+.book-aligned::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 4px 0 0 4px;
+}
+
+.spine-label {
+    position: absolute;
+    bottom: 30px;
+    left: 60%;
+    transform: translateX(-50%) rotate(-90deg);
+    white-space: nowrap;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+}
+
+/* --- Widgets & Floating Elements --- */
+.window-memory {
+    width: 240px;
+    height: 320px;
+}
+
+.window-quote {
+    width: 300px;
+    height: 240px;
+}
+
+.quote-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.note-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.note-date-small {
+    font-size: 0.8rem;
+    color: rgba(0, 0, 0, 0.4);
+}
+
+.note-format-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.note-format-btn.active {
+    background: #333;
+    color: #fff;
+}
+
+.quote-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* --- Dock --- */
+.desktop-icons-dock {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 0.5px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.dock-icon {
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.dock-icon:hover {
+    transform: scale(1.3) translateY(-10px);
+}

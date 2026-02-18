@@ -1,0 +1,137 @@
+.intro-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #FDFBF7;
+    background-image: url('/grid-bg.png');
+    background-size: auto;
+    background-repeat: repeat;
+    background-attachment: fixed;
+    /* Seamless transition to desk */
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.intro-skip-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    color: #8E8E93;
+    cursor: pointer;
+    z-index: 10;
+    transition: color 0.2s ease;
+}
+
+.intro-skip-btn:hover {
+    color: #2C2C2E;
+}
+
+.carousel-container {
+    flex: 1;
+    display: flex;
+    width: 100%;
+    scroll-behavior: smooth;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.intro-slide {
+    min-width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.visual-placeholder {
+    width: 100%;
+    max-width: 320px;
+    height: 320px;
+    border-radius: 24px;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+    background: #f0f0f0;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+}
+
+.slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.visual-placeholder:hover .slide-image {
+    transform: scale(1.05);
+}
+
+.intro-text {
+    text-align: center;
+    max-width: 400px;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.intro-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #2C2C2E;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.intro-desc {
+    font-size: 1.1rem;
+    color: #7A7A7C;
+    line-height: 1.5;
+}
+
+.custom-pagination {
+    position: absolute;
+    bottom: 3rem;
+    display: flex;
+    gap: 0.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #D1D1D6;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dot.active {
+    background-color: #2C2C2E;
+    transform: scale(1.2);
+}
+
+.intro-next-btn {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2rem;
+    background: #2C2C2E;
+    color: white;
+    border: none;
+    border-radius: 100px;
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+    cursor: pointer;
+    display: none;
+    /* Only show on final slide or use tap area */
+}
+
+/* Allow clicking right side to advance? Keeping it simple with swipe/dots/auto for now, 
+   but added a click handler on the slide itself in JSX is better/simpler for Web MVP */
