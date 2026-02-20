@@ -3,8 +3,8 @@ import { BrowserRouter } from 'react-router-dom';
 import '../styles/App.css';
 import { supabase } from '../lib/supabase';
 import Layout from '../layouts/Layout';
-import { INITIAL_NOTEBOOKS } from '../data/notebooks';
 import AppRoutes from './routes';
+import { NotebooksProvider } from '../context/NotebooksContext';
 
 // Development Mode Flag - Set to true to bypass authentication
 const DEV_MODE = true;
@@ -13,16 +13,6 @@ function App() {
   const [session, setSession] = useState(null);
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
   const [isLoading, setIsLoading] = useState(!DEV_MODE);
-
-  // Notebook State (Lifted from DesktopWorkspace)
-  const [notebooks, setNotebooks] = useState(() => {
-    const saved = localStorage.getItem('archive_notebooks');
-    return saved ? JSON.parse(saved) : INITIAL_NOTEBOOKS;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('archive_notebooks', JSON.stringify(notebooks));
-  }, [notebooks]);
 
   useEffect(() => {
     if (DEV_MODE) {
@@ -57,31 +47,6 @@ function App() {
     setIsLoading(false);
   };
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setSession(null);
-  };
-
-  const handleSavePageContent = (notebookId, pageIdx, newContent) => {
-    setNotebooks(prev => prev.map(nb => {
-      if (nb.id === notebookId) {
-        const updatedPages = [...nb.pages];
-        updatedPages[pageIdx] = { ...updatedPages[pageIdx], content: newContent };
-        return { ...nb, pages: updatedPages };
-      }
-      return nb;
-    }));
-  };
-
-  const handleUpdateCover = (notebookId, updates) => {
-    setNotebooks(prev => prev.map(nb => {
-      if (nb.id === notebookId) {
-        return { ...nb, ...updates };
-      }
-      return nb;
-    }));
-  };
-
   if (isLoading) {
     return (
       <div className="loading-screen" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#FDFBF7', flexDirection: 'column', gap: '1rem' }}>
@@ -97,13 +62,11 @@ function App() {
     <BrowserRouter>
       <div className="app-container">
         <Layout>
-          <AppRoutes
-            isAuthenticated={isAuthenticated}
-            onLogout={handleLogout}
-            notebooks={notebooks}
-            handleUpdateCover={handleUpdateCover}
-            handleSavePageContent={handleSavePageContent}
-          />
+          <NotebooksProvider>
+            <AppRoutes
+              isAuthenticated={isAuthenticated}
+            />
+          </NotebooksProvider>
         </Layout>
       </div>
     </BrowserRouter>

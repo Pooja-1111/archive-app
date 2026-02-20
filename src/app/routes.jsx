@@ -11,13 +11,7 @@ import DesktopPage from '../pages/Desktop/DesktopPage';
 import BookViewPage from '../pages/BookView/BookViewPage';
 import EditPage from '../pages/Edit/EditPage';
 
-const AppRoutes = ({
-    isAuthenticated,
-    onLogout,
-    notebooks,
-    handleUpdateCover,
-    handleSavePageContent,
-}) => {
+const AppRoutes = ({ isAuthenticated }) => {
     return (
         <Routes>
             {/* Public Routes */}
@@ -29,7 +23,7 @@ const AppRoutes = ({
                 path="/desktop"
                 element={
                     <AuthGuard isAuthenticated={isAuthenticated}>
-                        <DesktopPage notebooks={notebooks} onLogout={onLogout} />
+                        <DesktopPage />
                     </AuthGuard>
                 }
             />
@@ -37,11 +31,7 @@ const AppRoutes = ({
                 path="/book/:id"
                 element={
                     <AuthGuard isAuthenticated={isAuthenticated}>
-                        <BookViewPage
-                            notebooks={notebooks}
-                            handleSavePageContent={handleSavePageContent}
-                            handleUpdateCover={handleUpdateCover}
-                        />
+                        <BookViewPage />
                     </AuthGuard>
                 }
             />
@@ -49,11 +39,7 @@ const AppRoutes = ({
                 path="/book/:id/edit/:pageId"
                 element={
                     <AuthGuard isAuthenticated={isAuthenticated}>
-                        <EditPage
-                            notebooks={notebooks}
-                            handleSavePageContent={handleSavePageContent}
-                            handleUpdateCover={handleUpdateCover}
-                        />
+                        <EditPage />
                     </AuthGuard>
                 }
             />

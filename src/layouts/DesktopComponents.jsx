@@ -1,23 +1,12 @@
 import React from 'react';
 import Draggable from 'react-draggable';
 import '../styles/DesktopWorkspace.css';
-import a1 from '../assets/1.png';
-import a2 from '../assets/2.png';
-import a3 from '../assets/3.png';
-import a4 from '../assets/4.png';
-import a5 from '../assets/5.png';
 import { INITIAL_NOTEBOOKS } from '../data/notebooks';
 
 // --- Static Window Containers ---
 
-export const StaticWindow = ({ type, title, children, zIndex, onFocus, defaultPosition }) => {
+export const StaticWindow = ({ type, title, children, zIndex, onFocus, defaultPosition, disabled }) => {
     const nodeRef = React.useRef(null);
-    const [isMaximized, setIsMaximized] = React.useState(false);
-
-    const toggleMaximize = (e) => {
-        e.stopPropagation();
-        setIsMaximized(!isMaximized);
-    };
 
     return (
         <Draggable
@@ -25,10 +14,11 @@ export const StaticWindow = ({ type, title, children, zIndex, onFocus, defaultPo
             handle=".window-header-static"
             onStart={onFocus}
             defaultPosition={defaultPosition}
+            disabled={disabled}
         >
             <div
                 ref={nodeRef}
-                className={`static-window window-${type.toLowerCase()} ${isMaximized ? 'maximized' : ''}`}
+                className={`static-window window-${type.toLowerCase()}`}
                 style={{ zIndex: zIndex }}
                 onMouseDown={onFocus}
             >
@@ -36,7 +26,7 @@ export const StaticWindow = ({ type, title, children, zIndex, onFocus, defaultPo
                     <div className="window-controls">
                         <div className="control close"></div>
                         <div className="control minimize"></div>
-                        <div className="control maximize" onClick={toggleMaximize}></div>
+                        <div className="control maximize"></div>
                     </div>
                 </div>
                 <div className="window-body">
@@ -51,57 +41,84 @@ export const StaticWindow = ({ type, title, children, zIndex, onFocus, defaultPo
 
 // --- Widgets ---
 
-export const QuoteWidget = ({ zIndex, onFocus, defaultPosition }) => {
-    const [note, setNote] = React.useState("Design is the silent ambassador of your brand.");
-    const [isBold, setIsBold] = React.useState(false);
+export const QuoteWidget = ({ zIndex, onFocus, defaultPosition, disabled }) => {
+    const [note, setNote] = React.useState(() => {
+        return localStorage.getItem('archive_notes_content') || "Design is the silent ambassador of your brand.";
+    });
+    const [isBold, setIsBold] = React.useState(() => {
+        return localStorage.getItem('archive_notes_bold') === 'true';
+    });
+    const [timestamp, setTimestamp] = React.useState(() => {
+        return localStorage.getItem('archive_notes_time') || "TODAY AT 9:41 AM";
+    });
 
-    // Formatting date/time for "Apple Notes" feel
-    const dateStr = "Today at 9:41 AM";
+    const updateNote = (val) => {
+        setNote(val);
+        localStorage.setItem('archive_notes_content', val);
+
+        // Update timestamp on change
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dayStr = now.toLocaleDateString([], { weekday: 'long' }).toUpperCase();
+        const finalTime = `${dayStr === new Date().toLocaleDateString([], { weekday: 'long' }).toUpperCase() ? 'TODAY' : dayStr} AT ${timeStr}`;
+        setTimestamp(finalTime);
+        localStorage.setItem('archive_notes_time', finalTime);
+    };
+
+    const toggleBold = () => {
+        const newVal = !isBold;
+        setIsBold(newVal);
+        localStorage.setItem('archive_notes_bold', newVal);
+    };
 
     return (
-        <StaticWindow type="Quote" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition}>
+        <StaticWindow type="Quote" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition} disabled={disabled}>
             <div className="quote-container">
-                <div className="note-header-row">
-                    <span className="note-date-small">{dateStr}</span>
-                    <button
-                        className={`note-format-btn ${isBold ? 'active' : ''}`}
-                        onClick={() => setIsBold(!isBold)}
-                        title="Bold"
-                    >
-                        B
-                    </button>
+                <div className="notes-header">
+                    <div className="notes-header-left">
+                        <span className="notes-timestamp">{timestamp}</span>
+                    </div>
+                    <div className="notes-header-right">
+                        <button
+                            className={`bold-toggle-btn ${isBold ? 'active' : ''}`}
+                            onClick={toggleBold}
+                        >B</button>
+                    </div>
                 </div>
                 <textarea
-                    id="note-editor-text"
                     className="quote-input"
                     value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Type a note..."
-                    style={{ fontWeight: isBold ? 600 : 400 }}
+                    onChange={(e) => updateNote(e.target.value)}
+                    placeholder="Capture a thought..."
+                    style={{ fontWeight: isBold ? 700 : 400 }}
                 />
             </div>
         </StaticWindow>
     );
 };
 
-export const MemoryWidget = ({ zIndex, onFocus, defaultPosition }) => {
-    const [image, setImage] = React.useState(null);
+export const MemoryWidget = ({ zIndex, onFocus, defaultPosition, disabled }) => {
+    const [image, setImage] = React.useState(() => {
+        return localStorage.getItem('archive_memory_img') || null;
+    });
     const fileInputRef = React.useRef(null);
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const url = URL.createObjectURL(file);
-            setImage(url);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64 = reader.result;
+                setImage(base64);
+                localStorage.setItem('archive_memory_img', base64);
+            };
+            reader.readAsDataURL(file);
         }
     };
 
     return (
-        <StaticWindow type="Memory" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition}>
-            <div
-                className="memory-container"
-                onClick={() => fileInputRef.current.click()}
-            >
+        <StaticWindow type="Memory" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition} disabled={disabled}>
+            <div className="memory-container" onClick={() => fileInputRef.current.click()}>
                 <input
                     type="file"
                     ref={fileInputRef}
@@ -109,12 +126,11 @@ export const MemoryWidget = ({ zIndex, onFocus, defaultPosition }) => {
                     accept="image/*"
                     onChange={handleFileChange}
                 />
-
                 {image ? (
-                    <img src={image} alt="Memory" className="memory-image" />
+                    <img src={image} className="memory-preview-img" alt="Memory" />
                 ) : (
-                    <div className="memory-placeholder">
-                        <span style={{ fontSize: '1.5rem', opacity: 0.3, marginBottom: '0.5rem' }}>+</span>
+                    <div className="memory-upload-dropzone">
+                        <span style={{ fontSize: '1.2rem', marginBottom: '0.2rem', opacity: 0.5 }}>+</span>
                         <span>Add Photo</span>
                     </div>
                 )}
@@ -352,43 +368,72 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
     );
 };
 
-export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultPosition }) => {
-    const bookAssets = [a1, a2, a3, a4, a5];
-    const data = notebooks || INITIAL_NOTEBOOKS;
+// Exact book colors — matched to spec by notebook index
+const BOOK_COLORS = [
+    { band: '#B7B0A3', cover: '#C9C3B8' }, // Journal
+    { band: '#9F5C47', cover: '#B76E54' }, // Ideas
+    { band: '#4F5F7C', cover: '#5E6F8E' }, // Sketches
+    { band: '#C28C85', cover: '#D8A29D' }, // 2025
+    { band: '#7A8E87', cover: '#7F948B' }, // Notes
+];
 
-    const getBookHeight = (id) => {
-        let h = 0;
-        for (let i = 0; i < id.length; i++) {
-            h = Math.imul(31, h) + id.charCodeAt(i) | 0;
+export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultPosition, disabled }) => {
+    const data = notebooks || INITIAL_NOTEBOOKS;
+    const bodyRef = React.useRef(null);
+    const [bodyHeight, setBodyHeight] = React.useState(0);
+
+    // Instruction 5: Randomize book heights (82% - 95%) on each refresh
+    const randomizedFactors = React.useMemo(() => {
+        return data.map(() => 0.82 + Math.random() * 0.13);
+    }, [data.length]);
+
+    React.useEffect(() => {
+        if (bodyRef.current) {
+            setBodyHeight(bodyRef.current.offsetHeight);
         }
-        const absHash = Math.abs(h);
-        return 80 + (absHash % 4) * 5;
-    };
+    }, []);
+
+    // Also update on window resize
+    React.useEffect(() => {
+        const obs = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                setBodyHeight(entry.contentRect.height);
+            }
+        });
+        if (bodyRef.current) obs.observe(bodyRef.current);
+        return () => obs.disconnect();
+    }, []);
 
     return (
-        <StaticWindow type="Archive" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition}>
-            <div className="bookshelf-aligned">
-                {data.map((notebook, index) => {
-                    const cover = notebook.coverImage || bookAssets[index % bookAssets.length];
+        <StaticWindow type="Archive" title="" zIndex={zIndex} onFocus={onFocus} defaultPosition={defaultPosition} disabled={disabled}>
+            <div className="window-body-inner" ref={bodyRef} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <div className="bookshelf-aligned">
+                    {data.map((notebook, index) => {
+                        const colors = BOOK_COLORS[index % BOOK_COLORS.length];
 
-                    return (
-                        <div
-                            key={notebook.id}
-                            className="book-aligned"
-                            style={{
-                                height: `${getBookHeight(notebook.id, index)}%`,
-                                backgroundImage: `url(${cover})`,
-                                backgroundSize: 'cover',
-                                backgroundPosition: 'center'
-                            }}
-                            onClick={() => onOpenBook(notebook.id)}
-                        >
-                            <span className="spine-label">
-                                {notebook.title}
-                            </span>
-                        </div>
-                    );
-                })}
+                        // Instruction 6: Taller books (80-85% of window inner height)
+                        const finalHeight = bodyHeight ? Math.round(bodyHeight * randomizedFactors[index % randomizedFactors.length]) : 360;
+
+                        return (
+                            <div
+                                key={notebook.id}
+                                className="book-aligned"
+                                style={{
+                                    height: `${finalHeight}px`,
+                                    '--band-color': colors.band,
+                                    '--cover-color': colors.cover,
+                                }}
+                                onClick={() => onOpenBook(notebook.id)}
+                            >
+                                <div className="book-band" />
+                                <div className="book-cover" />
+                                <div className="spine-label">
+                                    {notebook.title}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </StaticWindow>
     );
@@ -396,8 +441,8 @@ export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultP
 
 export const Dock = ({ onLogout }) => (
     <div className="desktop-icons-dock">
-        <div className="dock-icon" title="Archive">📚</div>
+        <div className="dock-icon" title="Archive">🏛️</div>
         <div className="dock-icon" title="Search">🔍</div>
-        <div className="dock-icon" title="Shelf">🏛️</div>
+        <div className="dock-icon" title="Logout" onClick={onLogout}>🚪</div>
     </div>
 );

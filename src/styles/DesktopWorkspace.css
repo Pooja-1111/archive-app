@@ -1,235 +1,391 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+/* --- MASTER PROMPT — TEXTURE + SF PRO --- */
 
 :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-    --font-serif: 'Playfair Display', serif;
-    --color-bg: #F9F9F7;
-    --color-text: #333;
-    --color-text-dim: rgba(0, 0, 0, 0.4);
-    --glass-bg: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --font-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: "SF Pro Display", serif;
+    /* Replaced serif with SF Pro per instruction 8 */
+    --color-bg: #F8F9FA;
+    --window-bg: #FFFFFF;
+    --color-text: #222;
+    --color-text-dim: #9FA1A4;
+    --grid-color: rgba(0, 0, 0, 0.05);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-/* --- Base Workspace --- */
-.desktop-workspace {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-}
-
+/* ===========================
+   1. BASE WORKSPACE & TEXTURE
+   =========================== */
 .screen-container {
     width: 100vw;
     height: 100vh;
-    background-color: #f5f5f7;
+    background-color: var(--color-bg);
     background-image:
-        linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-    background-size: 30px 30px;
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 32px 32px;
     background-attachment: fixed;
     position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 0;
     overflow: hidden;
-    box-shadow: none !important;
-    /* Explicitly remove any lingering vignette */
+    font-family: var(--font-sans);
 }
 
-/* --- Static Window System --- */
+/* Global Noise Layer Removed per user request */
+
+/* ===========================
+   2. WINDOW SYSTEM
+   =========================== */
 .static-window {
     position: absolute;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-radius: 12px;
-    border: 0.5px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    background: var(--window-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
 .window-header-static {
-    height: 38px;
+    height: 44px;
     display: flex;
     align-items: center;
     padding: 0 16px;
+    flex-shrink: 0;
     cursor: grab;
+    position: relative;
 }
 
+/* Instruction 2: Subtle inner window line */
+.window-header-static::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 16px;
+    width: 40%;
+    height: 1px;
+    background: #E6E2DD;
+    opacity: 0.5;
+}
+
+/* Instruction 1: Traffic Buttons - Accurate macOS behavior */
 .window-controls {
     display: flex;
     gap: 8px;
+    opacity: 1;
+    /* Always visible */
+    transition: opacity 0.2s ease;
 }
 
 .control {
     width: 12px;
     height: 12px;
     border-radius: 50%;
+    background: #C8C6C2;
+    /* Soft grey idle color */
+    transition: background 0.2s ease;
 }
 
-.control.close {
-    background: #ff5f56;
+.static-window:hover .control.close {
+    background: #FF5F57;
 }
 
-.control.minimize {
-    background: #ffbd2e;
+.static-window:hover .control.minimize {
+    background: #FFBD2E;
 }
 
-.control.maximize {
-    background: #27c93f;
+.static-window:hover .control.maximize {
+    background: #28C840;
 }
 
 .window-body {
     flex: 1;
-    padding: 16px;
-    overflow: auto;
+    padding: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
 }
 
-/* --- Archive & Bookshelf --- */
+/* ===========================
+   3. WINDOW SIZES (PRESERVED)
+   =========================== */
 .window-archive {
-    width: 650px;
-    height: 320px;
+    width: 760px;
+    height: 520px;
 }
 
+.window-memory {
+    width: 350px;
+    height: 280px;
+}
+
+.window-quote {
+    width: 350px;
+    height: 280px;
+}
+
+/* ===========================
+   4. BOOKSHELF — Instruction 6: Compact & Taller
+   =========================== */
+/* Instruction 4: Grounded Shelf Base (8px thickness) */
 .bookshelf-aligned {
     display: flex;
-    gap: 15px;
+    gap: 4px;
+    /* Instruction 5: 4px spacing */
     align-items: flex-end;
-    height: 220px;
-    padding: 0 40px 20px;
+    height: 80%;
+    /* Instruction 6: Perfectly vertically centered */
+    margin: auto 0;
+    padding: 0 20px 0;
+    /* Bottom margin handled by flex-end + grounded shelf */
     justify-content: center;
+    position: relative;
+    z-index: 1;
 }
 
+.bookshelf-aligned::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    /* grounded at book base */
+    left: 10%;
+    right: 10%;
+    height: 8px;
+    /* Instruction 4: 8px thickness */
+    background: #D8D3CD;
+    border-top: 1px solid #E6E2DD;
+    /* Top highlight */
+    border-radius: 0 0 2px 2px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+    /* Soft drop shadow */
+    z-index: 0;
+}
+
+/* Instruction 5: Wider books (52px) */
 .book-aligned {
     width: 52px;
+    /* Instruction 5: Wider width (+4px) */
     cursor: pointer;
-    border-radius: 4px 6px 6px 4px;
-    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2), inset 1px 0 0 rgba(255, 255, 255, 0.1);
+    border-radius: 1px 2px 2px 1px;
     position: relative;
-    transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
-    transform-origin: bottom center;
-    background-size: cover;
-    background-position: center;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+    z-index: 2;
+}
+
+/* Isolated Book Texture - Matte fabric look */
+.book-aligned::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Grayscale SVG Noise */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 250px;
+    opacity: 0.03;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 4;
 }
 
 .book-aligned:hover {
-    transform: scale(1.05) translateY(-15px);
-    z-index: 10;
+    transform: translateY(-4px);
 }
 
-.book-aligned::after {
+/* ===========================
+   5. BOOK VISUALS — Instruction 7: Spine Shading
+   =========================== */
+.book-band {
+    width: 14%;
+    height: 100%;
+    position: relative;
+    background-color: var(--band-color);
+}
+
+/* Instruction 7: Spine highlight & shadow */
+.book-band::before {
     content: "";
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 12px;
-    background: rgba(0, 0, 0, 0.15);
-    border-radius: 4px 0 0 4px;
+    width: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    /* Depth highlight */
 }
 
+.book-band::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.1);
+    /* Inset shadow */
+}
+
+.book-cover {
+    flex: 1;
+    height: 100%;
+    background-color: var(--cover-color);
+    position: relative;
+}
+
+/* Instruction 4: SF Pro Hover Only Label */
 .spine-label {
     position: absolute;
-    bottom: 30px;
+    bottom: 40px;
     left: 60%;
-    transform: translateX(-50%) rotate(-90deg);
+    transform: translate(-50%, 0) rotate(-90deg);
     white-space: nowrap;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: white;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #F4F2EE;
     pointer-events: none;
-    font-family: var(--font-serif);
-    font-style: italic;
+    font-family: var(--font-sans);
+    letter-spacing: 0.5px;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
-/* --- Widgets & Floating Elements --- */
-.window-memory {
-    width: 240px;
-    height: 320px;
+.book-aligned:hover .spine-label {
+    opacity: 1;
 }
 
-.window-quote {
-    width: 300px;
-    height: 240px;
-}
-
-.quote-container {
-    width: 100%;
-    height: 100%;
+/* Instruction 3: Notes Header Refinement */
+.notes-header {
     display: flex;
-    flex-direction: column;
-}
-
-.note-header-row {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.note-date-small {
-    font-size: 0.8rem;
-    color: rgba(0, 0, 0, 0.4);
+.notes-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.note-format-btn {
-    width: 24px;
-    height: 24px;
+.notes-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bold-toggle-btn {
+    width: 22px;
+    height: 22px;
     border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     background: #fff;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 0.7rem;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
 }
 
-.note-format-btn.active {
-    background: #333;
-    color: #fff;
+.notes-timestamp {
+    font-size: 0.65rem;
+    font-family: var(--font-sans);
+    letter-spacing: 0.05em;
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+}
+
+.notes-title-right {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #444;
+    font-family: var(--font-sans);
 }
 
 .quote-input {
+    width: 100%;
     flex: 1;
     border: none;
     outline: none;
-    resize: none;
     background: transparent;
     font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #444;
+    resize: none;
+    padding: 0;
 }
 
-/* --- Dock --- */
+/* ===========================
+   7. PHOTO WIDGET
+   =========================== */
+.memory-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    background: #FDFDFB;
+}
+
+.memory-upload-dropzone {
+    width: 100%;
+    height: 100%;
+    border: 1.5px dashed rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(0, 0, 0, 0.2);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    gap: 8px;
+}
+
+.memory-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===========================
+   8. DOCK
+   =========================== */
 .desktop-icons-dock {
     position: fixed;
     bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 15px;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    padding: 10px 15px;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 12px 24px;
     border-radius: 20px;
-    border: 0.5px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
     z-index: 1000;
 }
 
 .dock-icon {
-    font-size: 1.6rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
     cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.dock-icon:hover {
-    transform: scale(1.3) translateY(-10px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }

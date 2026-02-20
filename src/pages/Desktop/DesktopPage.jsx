@@ -3,52 +3,61 @@ import { useNavigate } from 'react-router-dom';
 import { ArchiveWindow, QuoteWidget, MemoryWidget, Dock } from '../../layouts/DesktopComponents';
 import '../../styles/DesktopWorkspace.css';
 
-const DesktopPage = ({ notebooks, onLogout }) => {
+import { useNotebooksContext } from '../../context/NotebooksContext';
+import { useAuth } from '../../hooks/useAuth';
+
+const DesktopPage = () => {
+    const { notebooks } = useNotebooksContext();
+    const { logout } = useAuth();
     const navigate = useNavigate();
 
-    // Window order state for focus management
-    const [windowOrder, setWindowOrder] = useState(['archive', 'memory', 'quote']);
+    // Correct Stacking Hierarchy: Archive (Bottom) < Quote (Mid) < Memory (Top)
+    const [windowOrder, setWindowOrder] = useState(['archive', 'quote', 'memory']);
 
-    const handleFocus = (id) => {
+    const bringToFront = (id) => {
         setWindowOrder(prev => {
             const next = prev.filter(item => item !== id);
             return [...next, id];
         });
     };
 
-    const getZIndex = (id) => {
-        return windowOrder.indexOf(id) + 10;
-    };
+    const getZIndex = (id) => (windowOrder.indexOf(id) + 1) * 10;
+
+    // Image 2: Wide centering (760px)
+    const libraryLeft = Math.round((window.innerWidth - 760) / 2);
+    const libraryTop = Math.round((window.innerHeight - 520) / 2);
 
     return (
         <div className="desktop-view-container">
             <div className="desktop-canvas">
-                {/* Main Archive Window */}
+                {/* BOTTOM LAYER: Archive window - Anchored Right */}
                 <ArchiveWindow
                     onOpenBook={(id) => navigate(`/book/${id}`)}
                     notebooks={notebooks}
                     zIndex={getZIndex('archive')}
-                    onFocus={() => handleFocus('archive')}
-                    defaultPosition={{ x: 300, y: 80 }}
+                    onFocus={() => bringToFront('archive')}
+                    defaultPosition={{ x: libraryLeft + 200, y: libraryTop }}
+                    disabled={false}
                 />
 
-                {/* Photo Window */}
-                <MemoryWidget
-                    zIndex={getZIndex('memory')}
-                    onFocus={() => handleFocus('memory')}
-                    defaultPosition={{ x: 120, y: 50 }}
-                />
-
-                {/* Notes Window */}
+                {/* MIDDLE LAYER: Notes window - Left Cluster, overlaps Archive */}
                 <QuoteWidget
                     zIndex={getZIndex('quote')}
-                    onFocus={() => handleFocus('quote')}
-                    defaultPosition={{ x: 140, y: 320 }}
+                    onFocus={() => bringToFront('quote')}
+                    defaultPosition={{ x: libraryLeft - 110, y: libraryTop + 220 }}
+                    disabled={false}
+                />
+
+                {/* TOP LAYER: Photo window - Above Notes, Left Cluster */}
+                <MemoryWidget
+                    zIndex={getZIndex('memory')}
+                    onFocus={() => bringToFront('memory')}
+                    defaultPosition={{ x: libraryLeft - 130, y: libraryTop - 30 }}
+                    disabled={false}
                 />
             </div>
 
-            {/* Bottom Dock */}
-            <Dock onLogout={onLogout} />
+            <Dock onLogout={logout} />
         </div>
     );
 };
