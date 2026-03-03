@@ -2,6 +2,8 @@ import React from 'react';
 import Draggable from 'react-draggable';
 import '../styles/DesktopWorkspace.css';
 import { INITIAL_NOTEBOOKS } from '../data/notebooks';
+import ToolPanel from '../features/Book/ToolPanel';
+import AIPanel from '../features/Book/AIPanel';
 
 // --- Static Window Containers ---
 
@@ -147,7 +149,10 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
     const [editingPageIdx, setEditingPageIdx] = React.useState(null);
     const [isEditingTitle, setIsEditingTitle] = React.useState(false);
     const [localTitle, setLocalTitle] = React.useState(notebook.title);
+    const [activeLeftPanel, setActiveLeftPanel] = React.useState(null);
+    const [isAIPanelOpen, setIsAIPanelOpen] = React.useState(false);
     const fileInputRef = React.useRef(null);
+    const scrollRef = React.useRef(null);
 
     // Update localTitle when notebook prop changes
     React.useEffect(() => {
@@ -156,9 +161,7 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
 
     if (!notebook) return null;
 
-    const bookAssets = [a1, a2, a3, a4, a5];
-    const notebookIndex = INITIAL_NOTEBOOKS.findIndex(nb => nb.id === notebook.id);
-    const currentCoverImg = notebook.coverImage || bookAssets[notebookIndex % bookAssets.length];
+    const currentCoverImg = notebook.coverImage || null;
 
     const leftPageIndex = Math.floor(pageIndex / 2) * 2;
     const rightPageIndex = leftPageIndex + 1;
@@ -207,6 +210,26 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
         }
     };
 
+    // Atmospheric background logic (similar to BookOpen)
+    const bgStyle = currentCoverImg
+        ? {
+            backgroundImage: `url(${currentCoverImg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            filter: 'blur(24px) brightness(0.9) saturate(0.6)',
+            transform: 'scale(1.12)',
+            position: 'absolute',
+            inset: '-10%',
+            zIndex: 0,
+            pointerEvents: 'none'
+        }
+        : {
+            backgroundColor: notebook.coverColor || '#2C5282',
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0
+        };
+
     return (
         // Full Screen Wrapper - No Draggable
         <div
@@ -214,8 +237,12 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
             style={{
                 '--left-thickness': leftThickness,
                 '--right-thickness': rightThickness,
+                position: 'relative',
+                overflow: 'hidden'
             }}
         >
+            {/* Ambient Background Layer */}
+            <div className="notebook-ambient-bg" style={bgStyle} />
             {status === 'cover' ? (
                 /* Archive Creative Tool (Asymmetrical) */
                 <div className="studio-canvas">
@@ -272,9 +299,14 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
                             <div className="journal-spine" />
                             <div
                                 className="journal-cover"
-                                style={{ backgroundColor: '#2C5282' /* Default deep blue */, backgroundImage: `url(${currentCoverImg})` }}
+                                style={{
+                                    backgroundColor: currentCoverImg ? 'transparent' : (notebook.coverColor || '#2C5282'),
+                                    backgroundImage: currentCoverImg ? `url(${currentCoverImg})` : 'none',
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center'
+                                }}
                             >
-                                <div className="elastic-band" />
+                                <div className="elastic-band" style={{ backgroundColor: notebook.bandColor }} />
                             </div>
                             <input
                                 type="file"
@@ -296,7 +328,7 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
                         </div>
                     </div>
 
-                    <div className={`book-spread-container ${isFlipping ? 'flipping' : ''}`}>
+                    <div className={`book-spread-container ${isFlipping ? 'flipping' : ''} ${editingPageIdx !== null ? 'book-spread--edit' : ''}`}>
                         {totalPages > 1 && (
                             <div className="nav-zone nav-zone-left" onClick={handlePrev}>
                                 <div className="nav-hint"></div>
@@ -333,7 +365,7 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
                                         </div>
                                     </div>
 
-                                    <div className="book-spine-gutter">
+                                    <div className={`book-spine-gutter ${editingPageIdx !== null ? 'hidden' : ''}`}>
                                         <div className="gutter-shadow"></div>
                                     </div>
 
@@ -364,41 +396,52 @@ export const NotebookWindow = ({ notebook, status, onClose, pageIndex, onPageCha
                     </div>
                 </div>
             )}
+
+            {/* Minimal floating panels visible when editing inside Book View */}
+            {status !== 'cover' && (
+                <ToolPanel
+                    isVisible={editingPageIdx !== null}
+                    activePanel={activeLeftPanel}
+                    setActivePanel={(panel) => {
+                        setActiveLeftPanel(activeLeftPanel === panel ? null : panel);
+                        if (isAIPanelOpen) setIsAIPanelOpen(false);
+                    }}
+                />
+            )}
+            {status !== 'cover' && (
+                <AIPanel
+                    isVisible={editingPageIdx !== null}
+                    isOpen={isAIPanelOpen}
+                    setIsOpen={(open) => {
+                        setIsAIPanelOpen(open);
+                        if (open) setActiveLeftPanel(null);
+                    }}
+                />
+            )}
         </div>
     );
 };
 
 // Exact book colors — matched to spec by notebook index
-const BOOK_COLORS = [
-    { band: '#B7B0A3', cover: '#C9C3B8' }, // Journal
-    { band: '#9F5C47', cover: '#B76E54' }, // Ideas
-    { band: '#4F5F7C', cover: '#5E6F8E' }, // Sketches
-    { band: '#C28C85', cover: '#D8A29D' }, // 2025
-    { band: '#7A8E87', cover: '#7F948B' }, // Notes
-];
+
 
 export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultPosition, disabled }) => {
     const data = notebooks || INITIAL_NOTEBOOKS;
     const bodyRef = React.useRef(null);
     const [bodyHeight, setBodyHeight] = React.useState(0);
 
-    // Instruction 5: Randomize book heights (82% - 95%) on each refresh
+    // Randomize book heights (82%–95%) on mount
     const randomizedFactors = React.useMemo(() => {
         return data.map(() => 0.82 + Math.random() * 0.13);
     }, [data.length]);
 
     React.useEffect(() => {
-        if (bodyRef.current) {
-            setBodyHeight(bodyRef.current.offsetHeight);
-        }
+        if (bodyRef.current) setBodyHeight(bodyRef.current.offsetHeight);
     }, []);
 
-    // Also update on window resize
     React.useEffect(() => {
         const obs = new ResizeObserver(entries => {
-            for (let entry of entries) {
-                setBodyHeight(entry.contentRect.height);
-            }
+            for (let entry of entries) setBodyHeight(entry.contentRect.height);
         });
         if (bodyRef.current) obs.observe(bodyRef.current);
         return () => obs.disconnect();
@@ -409,10 +452,13 @@ export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultP
             <div className="window-body-inner" ref={bodyRef} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <div className="bookshelf-aligned">
                     {data.map((notebook, index) => {
-                        const colors = BOOK_COLORS[index % BOOK_COLORS.length];
+                        // ── State sync: use live notebook colors, fall back to defaults ──
+                        const bandColor = notebook.bandColor;
+                        const coverColor = notebook.coverColor;
 
-                        // Instruction 6: Taller books (80-85% of window inner height)
-                        const finalHeight = bodyHeight ? Math.round(bodyHeight * randomizedFactors[index % randomizedFactors.length]) : 360;
+                        const finalHeight = bodyHeight
+                            ? Math.round(bodyHeight * randomizedFactors[index % randomizedFactors.length])
+                            : 360;
 
                         return (
                             <div
@@ -420,16 +466,27 @@ export const ArchiveWindow = ({ onOpenBook, notebooks, zIndex, onFocus, defaultP
                                 className="book-aligned"
                                 style={{
                                     height: `${finalHeight}px`,
-                                    '--band-color': colors.band,
-                                    '--cover-color': colors.cover,
+                                    '--band-color': bandColor,
+                                    '--cover-color': coverColor,
                                 }}
                                 onClick={() => onOpenBook(notebook.id)}
                             >
-                                <div className="book-band" />
-                                <div className="book-cover" />
-                                <div className="spine-label">
-                                    {notebook.title}
-                                </div>
+                                {/* Cover image overlay if set */}
+                                {notebook.coverImage ? (
+                                    <div
+                                        className="book-cover-img-overlay"
+                                        style={{
+                                            backgroundImage: `url(${notebook.coverImage})`,
+                                            backgroundSize: 'cover',
+                                            backgroundPosition: 'center',
+                                            backgroundColor: 'transparent'
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="book-cover" style={{ backgroundColor: coverColor }} />
+                                )}
+                                <div className="book-band" style={{ backgroundColor: bandColor }} />
+                                <div className="spine-label">{notebook.title}</div>
                             </div>
                         );
                     })}

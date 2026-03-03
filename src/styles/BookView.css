@@ -1,0 +1,813 @@
+/* ARCHIVE Book View - Redesign */
+
+.fullscreen-book-view {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #F5F3EE;
+    /* Slate Blue-Gray */
+    transition: background-color 0.4s ease;
+}
+
+/* --- View 2: Closed Book Detail Layout --- */
+.detail-split-container {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    height: 100%;
+    margin: 0 auto;
+    align-items: center;
+}
+
+.detail-left-panel {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 100%;
+}
+
+.detail-book-scene {
+    perspective: 1500px;
+}
+
+.book-spread {
+    position: relative;
+    /* Fixed dimensions — NEVER change during animation */
+    width: min(82vw, 960px);
+    min-width: 620px;
+    aspect-ratio: 8 / 5;
+
+    /* Perspective on the spread container */
+    perspective: 2000px;
+    perspective-origin: 50% 48%;
+
+    display: flex;
+    flex-direction: row;
+
+    /* Soft, diffused, grounded drop shadow */
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.12), 0 16px 32px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+}
+
+.detail-book-container {
+    width: 40vw;
+    /* scale until it occupies ~40% of viewport width */
+    max-width: 480px;
+    /* reasonable max */
+    min-width: 320px;
+    aspect-ratio: 4 / 5;
+    /* Strict 4:5 ratio */
+    height: auto;
+    background-color: var(--book-color);
+    border-radius: 4px 12px 12px 4px;
+    position: relative;
+    /* Strong grounded shadow (soft, wide, blurred) */
+    box-shadow: -20px 25px 60px rgba(0, 0, 0, 0.15),
+        -10px 15px 25px rgba(0, 0, 0, 0.1),
+        inset -3px 0 15px rgba(0, 0, 0, 0.05);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: translate(var(--mouse-x, 0), var(--mouse-y, 0));
+    /* Parallax hook */
+}
+
+.detail-book-container:hover {
+    box-shadow: -18px 18px 45px rgba(0, 0, 0, 0.12), inset -2px 0 10px rgba(0, 0, 0, 0.05);
+    /* No tilt, just slight shadow deepening */
+}
+
+.detail-.book-spine {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 100%;
+    z-index: 30;
+    pointer-events: none;
+    /* Soft inner shadow along the spine/center crease */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    border-left: 1px solid rgba(0, 0, 0, 0.03);
+    border-right: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+.detail-book-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10%;
+    /* relative to 40vw width */
+    background-color: var(--spine-color);
+    border-radius: 4px 0 0 4px;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.15);
+    opacity: 0.88;
+    /* 12% darker */
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    /* Subtle fabric grain */
+}
+
+.detail-right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    /* Air above, aligned bottom */
+    height: 100%;
+    /* Keep width constrained to match left */
+    max-width: 480px;
+    padding-left: 6vw;
+    padding-bottom: 2vh;
+    /* Align with bottom of book */
+}
+
+.detail-typography-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-style: italic;
+    color: #3A3A3A;
+    margin: 0 0 8px 0;
+    font-weight: 400;
+}
+
+.detail-title-input {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-style: italic;
+    color: #3A3A3A;
+    margin: 0 0 8px 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-weight: 400;
+}
+
+.detail-page-count {
+    font-family: var(--system-font);
+    /* SF Pro */
+    font-size: 0.9rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+}
+
+/* Sticky Notes */
+.memory-notes-container {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin: 32px 0 40px 0;
+    /* Directly below title block */
+    min-height: 160px;
+    /* Space for absolute notes */
+}
+
+.memory-sticky-note {
+    width: 156px;
+    height: 156px;
+    padding: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+    box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
+    /* slight drop shadow for separation */
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    transform-origin: center center;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.note-layer-0 {
+    z-index: 3;
+    left: 0;
+    top: 5px;
+    box-shadow: 4px 10px 24px rgba(0, 0, 0, 0.12);
+    /* Stronger shadow for top note indicating clear depth layering */
+}
+
+.note-layer-1 {
+    z-index: 2;
+    left: 30px;
+}
+
+.note-layer-2 {
+    z-index: 1;
+    left: 60px;
+}
+
+.train-hover-enabled:hover .memory-sticky-note {
+    /* Slightly less extreme hover interaction to keep it calm */
+    transform: var(--hover-rotation) translateX(var(--hover-shift)) translateY(-4px) !important;
+}
+
+.bpf-empty {
+    width: 100%;
+    height: 100%;
+    background: #FAF9F6;
+    /* Warm Cream */
+}
+
+.bpf-blank {
+    width: 100%;
+    height: 100%;
+    background: #FAF9F6;
+    /* Warm Cream */
+}
+
+.memory-note-input {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: #333;
+    line-height: 1.4;
+}
+
+.note-close-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    color: #999;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.memory-sticky-note:hover .note-close-btn {
+    opacity: 1;
+}
+
+/* Bottom Actions */
+.detail-actions-row {
+    display: flex;
+    justify-content: flex-start;
+    padding-bottom: 0;
+    /* Alignment handled by parent flex-end */
+}
+
+.mac-toolbar {
+    display: flex;
+    gap: 20px;
+    /* Even spacing */
+}
+
+.mac-toolbar-btn {
+    width: 60px;
+    /* Slightly larger circular buttons */
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #3A3A3A;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    /* Soft shadow */
+    transition: all 0.2s ease;
+}
+
+.mac-toolbar-btn.active,
+.mac-toolbar-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    /* No heavy hover effects or vertical translation */
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.mac-toolbar-btn.btn-danger-hover:hover {
+    color: #D32F2F;
+    border-color: rgba(211, 47, 47, 0.3);
+}
+
+.action-popover-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.05);
+    z-index: 100;
+}
+
+.popover-menu-item {
+    background: transparent;
+    border: none;
+    text-align: left;
+    padding: 10px 14px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: #3A3A3A;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.popover-menu-item:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.popover-menu-item.locked-status {
+    color: #777;
+    font-style: italic;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.settings-menu {
+    min-width: 260px;
+    padding: 12px;
+    gap: 16px;
+}
+
+.popover-menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.popover-menu-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #888;
+}
+
+.color-swatch-row {
+    display: flex;
+    gap: 8px;
+}
+
+.color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.color-swatch.selected {
+    border-color: #333;
+    box-shadow: 0 0 0 2px #fff inset;
+}
+
+.popover-upload-btn {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.custom-color-picker-wrapper {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+}
+
+.custom-color-picker {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+}
+
+.page-template-glimpses {
+    display: flex;
+    gap: 12px;
+}
+
+.template-glimpse {
+    width: 32px;
+    height: 42px;
+    background: #FAFAFA;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+}
+
+.template-glimpse.selected {
+    border-color: #333;
+    box-shadow: 0 0 0 1px #333;
+}
+
+.template-preview-inner {
+    position: absolute;
+    inset: 4px;
+    opacity: 0.3;
+    background-size: 100% 100%;
+}
+
+.template-lined .template-preview-inner {
+    background-image: repeating-linear-gradient(transparent,
+            transparent 5px,
+            #333 6px);
+    background-size: 100% 6px;
+}
+
+.template-grid .template-preview-inner {
+    background-image:
+        linear-gradient(to right, #333 1px, transparent 1px),
+        linear-gradient(to bottom, #333 1px, transparent 1px);
+    background-size: 6px 6px;
+}
+
+.template-dotted .template-preview-inner {
+    background-image: radial-gradient(#333 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+}
+
+.template-blank .template-preview-inner {
+    background: transparent;
+}
+
+.bpf-page.template-lined .bpf-page-inner {
+    background-image: repeating-linear-gradient(transparent,
+            transparent calc(1.88rem - 1px),
+            #E0E0E0 1.88rem);
+    background-size: 100% 1.88rem;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1));
+}
+
+.bpf-page.template-grid .bpf-page-inner {
+    background-image:
+        linear-gradient(to right, #E0E0E0 1px, transparent 1px),
+        linear-gradient(to bottom, #E0E0E0 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
+}
+
+.bpf-page.template-dotted .bpf-page-inner {
+    background-image: radial-gradient(#E0E0E0 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+    background-position: 0 0;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+/* --- ACTION MODALS (Lock, Guard, Delete) --- */
+.action-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(248, 249, 250, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.auth-blur-guard {
+    background: rgba(248, 249, 250, 0.85);
+    /* Stronger wash for locked content */
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+}
+
+.book-slot-left {
+    background: #FAF9F6;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+    box-shadow: inset -6px 0 16px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.3s ease;
+}
+
+.book-slot-right {
+    background: #FAF9F6;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    box-shadow: inset 6px 0 12px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.3s ease;
+}
+
+.action-modal {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1), 0 10px 20px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    animation: slideUpFade 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.action-modal h3 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.8rem;
+    color: #3A3A3A;
+    margin: 0;
+}
+
+.action-modal p {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0 0 8px 0;
+    line-height: 1.4;
+}
+
+.action-modal input[type="password"] {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    padding: 12px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    background: #F8F9FA;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.action-modal input[type="password"]:focus {
+    border-color: rgba(0, 0, 0, 0.3);
+    background: #FFFFFF;
+}
+
+.modal-error {
+    color: #D32F2F;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    margin-top: -8px;
+    animation: fadeIn 0.2s ease;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+    color: #666;
+}
+
+.modal-actions button:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: #333;
+}
+
+.modal-actions button.confirm-btn {
+    background: #3A3A3A;
+    color: #FFFFFF;
+}
+
+.modal-actions button.confirm-btn:hover {
+    background: #222222;
+}
+
+/* Delete Specifics */
+.danger-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    background: rgba(211, 47, 47, 0.1);
+    color: #D32F2F;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px auto;
+}
+
+.confirm-delete-btn.step-1 {
+    background: rgba(211, 47, 47, 0.1);
+    color: #D32F2F;
+}
+
+.confirm-delete-btn.step-1:hover {
+    background: rgba(211, 47, 47, 0.15);
+}
+
+.confirm-delete-btn.step-2 {
+    background: #D32F2F;
+    color: #FFFFFF;
+    animation: pulseRed 1.5s infinite;
+}
+
+.confirm-delete-btn.step-2:hover {
+    background: #B71C1C;
+    color: #FFFFFF;
+    animation: none;
+}
+
+@keyframes pulseRed {
+    0% {
+        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 8px rgba(211, 47, 47, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+    }
+}
+
+.auth-lock-icon {
+    margin: 0 auto 12px auto;
+    color: #3A3A3A;
+    opacity: 0.8;
+}
+
+/* Layout Animation Keyframes (Staggered Fade In) */
+@keyframes editorialFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-delay-1 {
+    opacity: 0;
+    animation: editorialFadeIn 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    animation-delay: 0.1s;
+}
+
+.fade-in-delay-2 {
+    opacity: 0;
+    animation: editorialFadeIn 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    animation-delay: 0.4s;
+}
+
+.fade-in-delay-3 {
+    opacity: 0;
+    animation: editorialFadeIn 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    animation-delay: 0.7s;
+}
+
+/* Edit Mode Overrides */
+.edit-mode-container {
+    background-color: var(--page-tint);
+}
+
+.page-paper {
+    background-color: #F8F9FA !important;
+}
+
+/* --- PRINT MODE (PDF EXPORT) --- */
+@media print {
+    body.print-mode-active {
+        background: white !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    body.print-mode-active #root>*:not(.book-surface) {
+        display: none !important;
+    }
+
+    body.print-mode-active .fullscreen-book-view {
+        background: white !important;
+        height: auto !important;
+        position: static !important;
+    }
+
+    body.print-mode-active .detail-split-container {
+        display: none !important;
+    }
+
+    body.print-mode-active .book-flip-back {
+        /* Shown after 90° — uniform cool archival off-white */
+        transform: rotateY(180deg);
+        z-index: 1;
+        background: #F2F3F5;
+    }
+
+    body.print-mode-active .book-surface {
+        display: block !important;
+        position: static !important;
+        background: white !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 2cm !important;
+    }
+
+    body.print-mode-active .book-top-left,
+    body.print-mode-active .nav-zone {
+        display: none !important;
+    }
+
+    body.print-mode-active .page-spread {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    body.print-mode-active .page-paper {
+        position: static !important;
+        box-shadow: none !important;
+        background: white !important;
+        margin-bottom: 2cm !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+    }
+
+    body.print-mode-active .book-spine-gutter {
+        display: none !important;
+    }
+
+    body.print-mode-active .inline-editor {
+        font-size: 11pt !important;
+        color: black !important;
+        background: transparent !important;
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 100% !important;
+        border: none !important;
+        resize: none !important;
+        padding: 0 !important;
+    }
+}
+
+/* Edit Mode Layout Utilities */
+.book-spine-gutter.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.book-spine-gutter {
+    transition: opacity 0.3s ease;
+}

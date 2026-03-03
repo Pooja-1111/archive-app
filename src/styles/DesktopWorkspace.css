@@ -235,6 +235,14 @@
     position: relative;
 }
 
+/* Cover image overlay — shown when notebook.coverImage is set */
+.book-cover-img-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
 /* Instruction 4: SF Pro Hover Only Label */
 .spine-label {
     position: absolute;
